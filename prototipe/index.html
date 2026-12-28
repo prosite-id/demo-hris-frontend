@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NusaHR — Sistem Informasi HRIS Modern</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#F8FAFC',
+            surface: '#FFFFFF',
+            ink: '#0F172A',
+            muted: '#64748B',
+            line: '#E2E8F0',
+            brand: '#2563EB',
+            'brand-hover': '#1D4ED8',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tipografi dasar dan penghalusan font */
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Scrollbar halus dan minimalis (warna solid murni) */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background-color: #3F3F46;
+    }
+
+    /* Animasi transisi toast */
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-enter {
+      animation: slideInUp 0.2s ease-out forwards;
+    }
+
+    /* Aturan cetak khusus untuk Slip Gaji */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #payslip-print-area,
+      #payslip-print-area * {
+        visibility: visible;
+      }
+      #payslip-print-area {
+        position: fixed;
+        inset: 0;
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        padding: 24px !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] dark:bg-[#09090B] text-[#0F172A] dark:text-[#F8FAFC] transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Backdrop Mobile Sidebar -->
+  <div id="sidebar-backdrop" class="fixed inset-0 bg-[#0F172A]/40 dark:bg-black/60 z-40 hidden lg:hidden transition-opacity" onclick="toggleSidebar(false)"></div>
+
+  <!-- Wrapper Aplikasi -->
+  <div class="min-h-screen flex">
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-[#FFFFFF] dark:bg-[#18181B] border-r border-[#E2E8F0] dark:border-[#27272A] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+      <!-- Header Brand -->
+      <div class="h-16 px-5 flex items-center justify-between border-b border-[#E2E8F0] dark:border-[#27272A]">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+          </div>
+          <div>
+            <span class="font-bold text-base tracking-tight block leading-none">NusaHR</span>
+            <span class="text-[11px] text-[#64748B] dark:text-[#A1A1AA] font-medium">Enterprise HRIS</span>
+          </div>
+        </div>
+        <!-- Tombol Tutup Sidebar di Mobile -->
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] dark:hover:bg-[#27272A]" aria-label="Tutup Menu">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi Utama -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" aria-label="Navigasi Utama">
+        <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#71717A]">Menu Utama</p>
+
+        <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button data-nav="employees" onclick="navigate('employees')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Karyawan</span>
+        </button>
+
+        <button data-nav="attendance" onclick="navigate('attendance')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Absensi</span>
+        </button>
+
+        <button data-nav="leaves" onclick="navigate('leaves')" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">
+          <span class="flex items-center gap-3">
+            <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span>Cuti &amp; Izin</span>
+          </span>
+          <span id="sidebar-pending-badge" class="px-2 py-0.5 text-xs font-semibold rounded-md bg-[#FEF3C7] text-[#92400E] dark:bg-[#422006] dark:text-[#FCD34D]">0</span>
+        </button>
+
+        <button data-nav="payroll" onclick="navigate('payroll')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors">
+          <svg class="w-[18px] h-[18px] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+          <span>Payroll</span>
+        </button>
+      </nav>
+
+      <!-- Info Perusahaan di Bawah Sidebar -->
+      <div class="p-4 border-t border-[#E2E8F0] dark:border-[#27272A]">
+        <div class="p-3 rounded-xl bg-[#F8FAFC] dark:bg-[#27272A] border border-[#E2E8F0] dark:border-[#3F3F46]">
+          <p class="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC] truncate">PT Nusantara Digital</p>
+          <p class="text-[11px] text-[#64748B] dark:text-[#A1A1AA] mt-0.5">Paket Enterprise • Aktif</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Area Konten Utama -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Topbar -->
+      <header class="sticky top-0 z-30 h-16 bg-[#FFFFFF] dark:bg-[#18181B] border-b border-[#E2E8F0] dark:border-[#27272A] px-4 sm:px-6 flex items-center justify-between gap-3">
+        <!-- Kiri: Tombol Menu Mobile & Pencarian Global -->
+        <div class="flex items-center gap-3 flex-1 max-w-md">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-[#0F172A] dark:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]" aria-label="Buka Menu">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+          </button>
+
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-[#64748B] dark:text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              id="global-search"
+              type="text"
+              placeholder="Cari karyawan, divisi, atau jabatan..."
+              class="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] text-[#0F172A] dark:text-[#F8FAFC] placeholder-[#64748B] focus:outline-none focus:border-[#2563EB] transition-colors"
+            />
+          </div>
+        </div>
+
+        <!-- Kanan: Tema, Notifikasi, Profil Admin -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Tombol Ganti Tema Light/Dark -->
+          <button onclick="toggleTheme()" class="p-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-[#64748B] dark:text-[#A1A1AA] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A] transition-colors" title="Ganti Tema" aria-label="Ganti Tema">
+            <svg id="icon-moon" class="w-[18px] h-[18px] block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+            <svg id="icon-sun" class="w-[18px] h-[18px] hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+          </button>
+
+          <!-- Tombol Notifikasi -->
+          <div class="relative">
+            <button onclick="toggleNotifications()" class="relative p-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-[#64748B] dark:text-[#A1A1AA] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A] transition-colors" aria-label="Notifikasi">
+              <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+              </svg>
+              <span id="notif-dot" class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#2563EB]"></span>
+            </button>
+
+            <!-- Dropdown Notifikasi -->
+            <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-xl shadow-lg z-50 overflow-hidden">
+              <div class="px-4 py-3 border-b border-[#E2E8F0] dark:border-[#27272A] flex items-center justify-between">
+                <span class="text-sm font-semibold">Notifikasi</span>
+                <button onclick="markAllNotifRead()" class="text-xs text-[#2563EB] hover:underline font-medium">Tandai dibaca</button>
+              </div>
+              <div id="notif-list" class="divide-y divide-[#E2E8F0] dark:divide-[#27272A] max-h-72 overflow-y-auto">
+                <!-- Diisi dinamis oleh JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Profil Admin HR -->
+          <div class="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-[#E2E8F0] dark:border-[#27272A]">
+            <div class="w-8 h-8 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+              RA
+            </div>
+            <div class="hidden sm:block text-left">
+              <p class="text-xs font-semibold leading-tight">Rina Anggraini</p>
+              <p class="text-[11px] text-[#64748B] dark:text-[#A1A1AA]">HR Manager</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Kontainer Halaman SPA -->
+      <main id="app-content" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+        <!-- Dirender dinamis berdasarkan halaman aktif -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Container Modal Global -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0F172A]/50 dark:bg-black/70 overflow-y-auto">
+    <div id="modal-panel" class="w-full max-w-lg bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-2xl shadow-xl overflow-hidden my-auto">
+      <!-- Konten modal dirender dinamis -->
+    </div>
+  </div>
+
+  <!-- Container Notifikasi Toast -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA APLIKASI JAVASCRIPT MURNI                                      -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE APLIKASI & DATA AWAL REALISTIS (KONTEKS PERUSAHAAN INDONESIA)
+    // =========================================================================
+    const state = {
+      currentPage: 'dashboard',
+      theme: localStorage.getItem('nusahr_theme') || 'light',
+      globalSearch: '',
+
+      // Filter per halaman
+      empFilters: { search: '', department: 'Semua', status: 'Semua' },
+      attFilters: { status: 'Semua' },
+      leaveFilters: { status: 'Semua' },
+
+      // Status Check-In Admin HR hari ini
+      myAttendance: {
+        checkedIn: false,
+        checkInTime: null,
+        checkOutTime: null,
+        status: 'Belum Check-In'
+      },
+
+      // Data Karyawan
+      employees: [
+        { id: 'EMP-001', name: 'Budi Santoso', email: 'budi.santoso@nusantaradigital.co.id', phone: '0812-3456-7890', department: 'Engineering', role: 'Senior Frontend Engineer', status: 'Aktif', joinDate: '2022-03-14', baseSalary: 16500000, allowance: 2500000, deduction: 850000, avatarBg: '#DBEAFE', avatarText: '#1E40AF' },
+        { id: 'EMP-002', name: 'Siti Rahmawati', email: 'siti.rahmawati@nusantaradigital.co.id', phone: '0813-9876-5432', department: 'Product', role: 'Product Manager', status: 'Aktif', joinDate: '2021-08-01', baseSalary: 18000000, allowance: 3000000, deduction: 950000, avatarBg: '#DCFCE7', avatarText: '#166534' },
+        { id: 'EMP-003', name: 'Dimas Pratama', email: 'dimas.pratama@nusantaradigital.co.id', phone: '0856-1122-3344', department: 'Engineering', role: 'Backend Engineer', status: 'Aktif', joinDate: '2023-01-10', baseSalary: 14500000, allowance: 2000000, deduction: 720000, avatarBg: '#FEF3C7', avatarText: '#92400E' },
+        { id: 'EMP-004', name: 'Nadia Kusuma', email: 'nadia.kusuma@nusantaradigital.co.id', phone: '0817-5544-3322', department: 'Design', role: 'Lead UI/UX Designer', status: 'Cuti', joinDate: '2022-06-20', baseSalary: 15000000, allowance: 2200000, deduction: 750000, avatarBg: '#F3E8FF', avatarText: '#6B21A8' },
+        { id: 'EMP-005', name: 'Rizky Ramadhan', email: 'rizky.ramadhan@nusantaradigital.co.id', phone: '0812-8899-0011', department: 'Marketing', role: 'Performance Marketing', status: 'Aktif', joinDate: '2023-05-02', baseSalary: 11500000, allowance: 1500000, deduction: 550000, avatarBg: '#E0F2FE', avatarText: '#075985' },
+        { id: 'EMP-006', name: 'Ayu Lestari', email: 'ayu.lestari@nusantaradigital.co.id', phone: '0819-2233-4455', department: 'Finance', role: 'Finance & Tax Specialist', status: 'Aktif', joinDate: '2021-11-15', baseSalary: 13000000, allowance: 1800000, deduction: 640000, avatarBg: '#FCE7F3', avatarText: '#9D174D' },
+        { id: 'EMP-007', name: 'Hendra Wijaya', email: 'hendra.wijaya@nusantaradigital.co.id', phone: '0811-6677-8899', department: 'Operations', role: 'Operations Coordinator', status: 'Probation', joinDate: '2026-10-05', baseSalary: 9500000, allowance: 1200000, deduction: 420000, avatarBg: '#F1F5F9', avatarText: '#334155' },
+        { id: 'EMP-008', name: 'Putri Maharani', email: 'putri.maharani@nusantaradigital.co.id', phone: '0852-4455-6677', department: 'HR', role: 'People Operations', status: 'Aktif', joinDate: '2023-09-18', baseSalary: 11000000, allowance: 1500000, deduction: 520000, avatarBg: '#DCFCE7', avatarText: '#166534' }
+      ],
+
+      // Data Absensi Hari Ini
+      attendance: [
+        { id: 'ATT-01', empId: 'EMP-001', name: 'Budi Santoso', department: 'Engineering', date: '28 Des 2026', checkIn: '08:42', checkOut: '17:35', status: 'Hadir', note: 'WFO - Kantor Pusat' },
+        { id: 'ATT-02', empId: 'EMP-002', name: 'Siti Rahmawati', department: 'Product', date: '28 Des 2026', checkIn: '08:55', checkOut: '-', status: 'Hadir', note: 'WFO - Kantor Pusat' },
+        { id: 'ATT-03', empId: 'EMP-003', name: 'Dimas Pratama', department: 'Engineering', date: '28 Des 2026', checkIn: '09:18', checkOut: '-', status: 'Terlambat', note: 'Terlambat 18 menit' },
+        { id: 'ATT-04', empId: 'EMP-004', name: 'Nadia Kusuma', department: 'Design', date: '28 Des 2026', checkIn: '-', checkOut: '-', status: 'Cuti', note: 'Cuti Tahunan' },
+        { id: 'ATT-05', empId: 'EMP-005', name: 'Rizky Ramadhan', department: 'Marketing', date: '28 Des 2026', checkIn: '08:30', checkOut: '-', status: 'Hadir', note: 'WFH Terjadwal' },
+        { id: 'ATT-06', empId: 'EMP-006', name: 'Ayu Lestari', department: 'Finance', date: '28 Des 2026', checkIn: '08:48', checkOut: '-', status: 'Hadir', note: 'WFO - Kantor Pusat' },
+        { id: 'ATT-07', empId: 'EMP-007', name: 'Hendra Wijaya', department: 'Operations', date: '28 Des 2026', checkIn: '-', checkOut: '-', status: 'Izin', note: 'Urusan Keluarga' },
+        { id: 'ATT-08', empId: 'EMP-008', name: 'Putri Maharani', department: 'HR', date: '28 Des 2026', checkIn: '08:25', checkOut: '-', status: 'Hadir', note: 'WFO - Kantor Pusat' }
+      ],
+
+      // Data Pengajuan Cuti & Izin
+      leaves: [
+        { id: 'LV-001', empId: 'EMP-003', name: 'Dimas Pratama', department: 'Engineering', type: 'Cuti Tahunan', startDate: '2026-12-30', endDate: '2026-12-31', days: 2, reason: 'Acara keluarga akhir tahun di Bandung', status: 'Menunggu' },
+        { id: 'LV-002', empId: 'EMP-005', name: 'Rizky Ramadhan', department: 'Marketing', type: 'Izin Sakit', startDate: '2026-12-29', endDate: '2026-12-29', days: 1, reason: 'Pemeriksaan kesehatan rutin', status: 'Menunggu' },
+        { id: 'LV-003', empId: 'EMP-004', name: 'Nadia Kusuma', department: 'Design', type: 'Cuti Tahunan', startDate: '2026-12-28', endDate: '2026-12-30', days: 3, reason: 'Liburan keluarga ke Yogyakarta', status: 'Disetujui' },
+        { id: 'LV-004', empId: 'EMP-007', name: 'Hendra Wijaya', department: 'Operations', type: 'Izin Khusus', startDate: '2026-12-28', endDate: '2026-12-28', days: 1, reason: 'Mengurus dokumen kependudukan', status: 'Disetujui' },
+        { id: 'LV-005', empId: 'EMP-001', name: 'Budi Santoso', department: 'Engineering', type: 'Cuti Tahunan', startDate: '2026-12-22', endDate: '2026-12-23', days: 2, reason: 'Keperluan pribadi', status: 'Ditolak' }
+      ],
+
+      // Data Status Payroll Bulan Desember 2026
+      payrollStatus: {
+        'EMP-001': 'Lunas',
+        'EMP-002': 'Lunas',
+        'EMP-003': 'Proses',
+        'EMP-004': 'Lunas',
+        'EMP-005': 'Proses',
+        'EMP-006': 'Lunas',
+        'EMP-007': 'Proses',
+        'EMP-008': 'Lunas'
+      },
+
+      // Data Grafik Kehadiran Mingguan (Persentase)
+      weeklyAttendance: [
+        { day: 'Sen', hadir: 94, terlambat: 4, izin: 2 },
+        { day: 'Sel', hadir: 91, terlambat: 6, izin: 3 },
+        { day: 'Rab', hadir: 96, terlambat: 2, izin: 2 },
+        { day: 'Kam', hadir: 89, terlambat: 7, izin: 4 },
+        { day: 'Jum', hadir: 92, terlambat: 5, izin: 3 }
+      ],
+
+      // Notifikasi
+      notifications: [
+        { id: 1, title: 'Pengajuan Cuti Baru', desc: 'Dimas Pratama mengajukan Cuti Tahunan (2 hari).', time: '10 menit lalu', read: false },
+        { id: 2, title: 'Payroll Desember Siap', desc: '5 dari 8 karyawan telah ditandai lunas.', time: '1 jam lalu', read: false },
+        { id: 3, title: 'Absensi Terlambat', desc: 'Dimas Pratama check-in pukul 09:18 WIB.', time: '2 jam lalu', read: true }
+      ]
+    };
+
+    const DEPARTMENTS = ['Engineering', 'Product', 'Design', 'Marketing', 'Finance', 'Operations', 'HR'];
+    const AVATAR_PALETTE = [
+      { bg: '#DBEAFE', text: '#1E40AF' },
+      { bg: '#DCFCE7', text: '#166534' },
+      { bg: '#FEF3C7', text: '#92400E' },
+      { bg: '#F3E8FF', text: '#6B21A8' },
+      { bg: '#E0F2FE', text: '#075985' },
+      { bg: '#FCE7F3', text: '#9D174D' }
+    ];
+
+    // =========================================================================
+    // 2. UTILITAS PEMFORMATAN & KOMPONEN UI
+    // =========================================================================
+    function formatRupiah(num) {
+      return new Intl.NumberFormat('id-ID', {
+        style: 'currency',
+        currency: 'IDR',
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0
+      }).format(num);
+    }
+
+    function getInitials(name) {
+      return name
+        .split(' ')
+        .map(part => part[0])
+        .slice(0, 2)
+        .join('')
+        .toUpperCase();
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Aktif': 'bg-[#DCFCE7] text-[#166534] dark:bg-[#052E16] dark:text-[#86EFAC]',
+        'Hadir': 'bg-[#DCFCE7] text-[#166534] dark:bg-[#052E16] dark:text-[#86EFAC]',
+        'Disetujui': 'bg-[#DCFCE7] text-[#166534] dark:bg-[#052E16] dark:text-[#86EFAC]',
+        'Lunas': 'bg-[#DCFCE7] text-[#166534] dark:bg-[#052E16] dark:text-[#86EFAC]',
+        'Menunggu': 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#422006] dark:text-[#FCD34D]',
+        'Probation': 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#422006] dark:text-[#FCD34D]',
+        'Proses': 'bg-[#FEF3C7] text-[#92400E] dark:bg-[#422006] dark:text-[#FCD34D]',
+        'Terlambat': 'bg-[#FEE2E2] text-[#991B1B] dark:bg-[#450A0A] dark:text-[#FCA5A5]',
+        'Ditolak': 'bg-[#FEE2E2] text-[#991B1B] dark:bg-[#450A0A] dark:text-[#FCA5A5]',
+        'Cuti': 'bg-[#DBEAFE] text-[#1E40AF] dark:bg-[#172554] dark:text-[#93C5FD]',
+        'Izin': 'bg-[#F1F5F9] text-[#334155] dark:bg-[#27272A] dark:text-[#D4D4D8]'
+      };
+      const cls = map[status] || 'bg-[#F1F5F9] text-[#334155] dark:bg-[#27272A] dark:text-[#D4D4D8]';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold ${cls}">${status}</span>`;
+    }
+
+    // Sistem Toast Modern (Border seragam 1px solid, icon SVG, tanpa garis tebal kiri/kanan)
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const id = 'toast-' + Date.now();
+
+      const iconMap = {
+        success: `<svg class="w-4 h-4 text-[#166534] dark:text-[#86EFAC] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+        error: `<svg class="w-4 h-4 text-[#991B1B] dark:text-[#FCA5A5] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`,
+        info: `<svg class="w-4 h-4 text-[#2563EB] dark:text-[#93C5FD] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`
+      };
+
+      const toast = document.createElement('div');
+      toast.id = id;
+      toast.className = 'toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] shadow-lg text-sm text-[#0F172A] dark:text-[#F8FAFC]';
+      toast.innerHTML = `
+        ${iconMap[type] || iconMap.success}
+        <span class="flex-1 font-medium leading-snug">${message}</span>
+        <button onclick="document.getElementById('${id}')?.remove()" class="text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] p-0.5" aria-label="Tutup">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+      }, 3500);
+    }
+
+    // =========================================================================
+    // 3. TEMA, SIDEBAR, NOTIFIKASI & MODAL
+    // =========================================================================
+    function applyTheme() {
+      const html = document.documentElement;
+      if (state.theme === 'dark') {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+      localStorage.setItem('nusahr_theme', state.theme);
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+    }
+
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function toggleNotifications() {
+      const dropdown = document.getElementById('notif-dropdown');
+      dropdown.classList.toggle('hidden');
+      renderNotifications();
+    }
+
+    function markAllNotifRead() {
+      state.notifications.forEach(n => n.read = true);
+      renderNotifications();
+      showToast('Semua notifikasi ditandai telah dibaca', 'info');
+    }
+
+    function renderNotifications() {
+      const list = document.getElementById('notif-list');
+      const dot = document.getElementById('notif-dot');
+      const unreadCount = state.notifications.filter(n => !n.read).length;
+
+      dot.classList.toggle('hidden', unreadCount === 0);
+
+      if (state.notifications.length === 0) {
+        list.innerHTML = `<div class="p-4 text-center text-xs text-[#64748B]">Tidak ada notifikasi.</div>`;
+        return;
+      }
+
+      list.innerHTML = state.notifications.map(n => `
+        <div class="px-4 py-3 ${n.read ? '' : 'bg-[#F8FAFC] dark:bg-[#27272A]/60'}">
+          <div class="flex items-start justify-between gap-2">
+            <p class="text-xs font-semibold text-[#0F172A] dark:text-[#F8FAFC]">${n.title}</p>
+            <span class="text-[11px] text-[#64748B] shrink-0">${n.time}</span>
+          </div>
+          <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mt-0.5">${n.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    function openModal(htmlContent, maxWidthClass = 'max-w-lg') {
+      const root = document.getElementById('modal-root');
+      const panel = document.getElementById('modal-panel');
+      panel.className = `w-full ${maxWidthClass} bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] rounded-2xl shadow-xl overflow-hidden my-auto`;
+      panel.innerHTML = htmlContent;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    // Tutup modal saat klik area backdrop
+    document.getElementById('modal-root').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    // =========================================================================
+    // 4. NAVIGASI SPA & SINKRONISASI SIDEBAR
+    // =========================================================================
+    function updateSidebarState() {
+      const items = document.querySelectorAll('.nav-item');
+      items.forEach(btn => {
+        const isActive = btn.dataset.nav === state.currentPage;
+        // Item aktif hanya memakai latar solid lembut tanpa border kiri/kanan
+        if (isActive) {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-semibold bg-[#F1F5F9] dark:bg-[#27272A] text-[#0F172A] dark:text-[#F8FAFC] transition-colors';
+        } else {
+          btn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-[#64748B] dark:text-[#A1A1AA] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]/60 hover:text-[#0F172A] dark:hover:text-[#F8FAFC] transition-colors';
+        }
+      });
+
+      // Sinkronisasi badge cuti pending di sidebar
+      const pendingCount = state.leaves.filter(l => l.status === 'Menunggu').length;
+      const badge = document.getElementById('sidebar-pending-badge');
+      if (badge) {
+        badge.textContent = pendingCount;
+        badge.classList.toggle('hidden', pendingCount === 0);
+      }
+    }
+
+    function navigate(page) {
+      state.currentPage = page;
+      toggleSidebar(false);
+      renderApp();
+    }
+
+    function renderApp() {
+      updateSidebarState();
+      renderNotifications();
+
+      const container = document.getElementById('app-content');
+      switch (state.currentPage) {
+        case 'dashboard':
+          container.innerHTML = renderDashboardView();
+          break;
+        case 'employees':
+          container.innerHTML = renderEmployeesView();
+          break;
+        case 'attendance':
+          container.innerHTML = renderAttendanceView();
+          updateLiveClock();
+          break;
+        case 'leaves':
+          container.innerHTML = renderLeavesView();
+          break;
+        case 'payroll':
+          container.innerHTML = renderPayrollView();
+          break;
+      }
+    }
+
+    // =========================================================================
+    // 5. HALAMAN 1: DASHBOARD (RINGKASAN)
+    // =========================================================================
+    function renderDashboardView() {
+      const totalEmp = state.employees.length;
+      const presentToday = state.attendance.filter(a => a.status === 'Hadir' || a.status === 'Terlambat').length;
+      const pendingLeaves = state.leaves.filter(l => l.status === 'Menunggu');
+      const totalNetPayroll = state.employees.reduce((sum, e) => sum + (e.baseSalary + e.allowance - e.deduction), 0);
+
+      // Hitung distribusi departemen
+      const deptCounts = {};
+      state.employees.forEach(e => {
+        deptCounts[e.department] = (deptCounts[e.department] || 0) + 1;
+      });
+      const deptEntries = Object.entries(deptCounts).sort((a, b) => b[1] - a[1]);
+      const deptColors = ['#18181B', '#2563EB', '#0EA5E9', '#10B981', '#F59E0B', '#64748B', '#8B5CF6'];
+
+      return `
+        <div class="space-y-6">
+          <!-- Header Halaman -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Ringkasan HRIS</h1>
+              <p class="text-sm text-[#64748B] dark:text-[#A1A1AA] mt-0.5">Pantau performa kehadiran, karyawan, dan penggajian hari ini.</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button onclick="openAddEmployeeModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#18181B] dark:bg-[#2563EB] hover:bg-[#27272A] dark:hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Tambah Karyawan</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Kartu KPI -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1 -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">Total Karyawan</span>
+                <div class="w-9 h-9 rounded-lg bg-[#F1F5F9] dark:bg-[#27272A] text-[#0F172A] dark:text-[#F8FAFC] flex items-center justify-center">
+                  <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </div>
+              </div>
+              <p class="text-3xl font-bold mt-3">${totalEmp}</p>
+              <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mt-1">${state.employees.filter(e => e.status === 'Aktif').length} karyawan berstatus aktif</p>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">Hadir Hari Ini</span>
+                <div class="w-9 h-9 rounded-lg bg-[#DCFCE7] dark:bg-[#052E16] text-[#166534] dark:text-[#86EFAC] flex items-center justify-center">
+                  <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+              </div>
+              <p class="text-3xl font-bold mt-3">${presentToday} <span class="text-base font-medium text-[#64748B]">/ ${state.attendance.length}</span></p>
+              <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mt-1">${Math.round((presentToday / Math.max(state.attendance.length, 1)) * 100)}% tingkat kehadiran hari ini</p>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">Cuti Pending</span>
+                <div class="w-9 h-9 rounded-lg bg-[#FEF3C7] dark:bg-[#422006] text-[#92400E] dark:text-[#FCD34D] flex items-center justify-center">
+                  <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </div>
+              </div>
+              <p class="text-3xl font-bold mt-3">${pendingLeaves.length}</p>
+              <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mt-1">Menunggu persetujuan HR</p>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">Total Payroll</span>
+                <div class="w-9 h-9 rounded-lg bg-[#DBEAFE] dark:bg-[#172554] text-[#1E40AF] dark:text-[#93C5FD] flex items-center justify-center">
+                  <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                </div>
+              </div>
+              <p class="text-2xl font-bold mt-3 truncate">${formatRupiah(totalNetPayroll)}</p>
+              <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mt-1">Periode Desember 2026</p>
+            </div>
+          </div>
+
+          <!-- Grafik Batang Mingguan & Distribusi Departemen -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Grafik Kehadiran Mingguan (Warna Solid Murni + Tooltip Interaktif) -->
+            <div class="lg:col-span-2 p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+                <div>
+                  <h2 class="text-base font-semibold">Kehadiran Mingguan</h2>
+                  <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">Persentase kehadiran karyawan minggu ini</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs text-[#64748B] dark:text-[#A1A1AA]">
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#2563EB]"></span>Hadir</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#E2E8F0] dark:bg-[#3F3F46]"></span>Izin/Terlambat</span>
+                </div>
+              </div>
+
+              <div class="h-52 flex items-end justify-between gap-3 sm:gap-6 pt-6 px-2">
+                ${state.weeklyAttendance.map(item => `
+                  <div class="flex-1 flex flex-col items-center gap-2 group relative h-full justify-end">
+                    <!-- Tooltip Hover -->
+                    <div class="opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity absolute -top-9 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-md bg-[#18181B] dark:bg-[#F8FAFC] text-[#FFFFFF] dark:text-[#0F172A] text-[11px] font-semibold whitespace-nowrap z-10 shadow-sm">
+                      Hadir ${item.hadir}% • Telat ${item.terlambat}%
+                    </div>
+                    <!-- Bar Container -->
+                    <div class="w-full max-w-[44px] h-full bg-[#F1F5F9] dark:bg-[#27272A] rounded-lg flex items-end overflow-hidden p-0.5">
+                      <div style="height: ${item.hadir}%" class="w-full bg-[#2563EB] group-hover:bg-[#1D4ED8] rounded-md transition-all duration-200"></div>
+                    </div>
+                    <span class="text-xs font-medium text-[#64748B] dark:text-[#A1A1AA]">${item.day}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Distribusi Karyawan per Departemen -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <h2 class="text-base font-semibold">Distribusi Departemen</h2>
+              <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mb-5">Komposisi karyawan berdasarkan divisi</p>
+
+              <div class="space-y-3.5">
+                ${deptEntries.map(([dept, count], idx) => {
+                  const pct = Math.round((count / totalEmp) * 100);
+                  const barColor = deptColors[idx % deptColors.length];
+                  return `
+                    <div class="group">
+                      <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-medium text-[#0F172A] dark:text-[#F8FAFC]">${dept}</span>
+                        <span class="text-[#64748B] dark:text-[#A1A1AA] font-medium">${count} org (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-2 rounded-full bg-[#F1F5F9] dark:bg-[#27272A] overflow-hidden">
+                        <div style="width: ${pct}%; background-color: ${barColor};" class="h-full rounded-full transition-all duration-300"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Bawah: Pengajuan Cuti Terbaru & Aktivitas Absensi Hari Ini -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Pengajuan Cuti Terbaru -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-semibold">Pengajuan Cuti Terbaru</h2>
+                  <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">Tinjau dan proses pengajuan dengan cepat</p>
+                </div>
+                <button onclick="navigate('leaves')" class="text-xs font-semibold text-[#2563EB] hover:underline">Lihat semua</button>
+              </div>
+
+              <div class="space-y-3">
+                ${state.leaves.slice(0, 4).map(lv => `
+                  <div class="p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <p class="text-sm font-semibold truncate">${lv.name}</p>
+                        ${getStatusBadge(lv.status)}
+                      </div>
+                      <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] mt-1">${lv.type} • ${lv.days} hari (${lv.startDate})</p>
+                    </div>
+                    ${lv.status === 'Menunggu' ? `
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="updateLeaveStatus('${lv.id}', 'Disetujui')" class="px-3 py-1.5 rounded-lg bg-[#18181B] dark:bg-[#2563EB] hover:bg-[#27272A] text-white text-xs font-medium transition-colors">Setujui</button>
+                        <button onclick="updateLeaveStatus('${lv.id}', 'Ditolak')" class="px-3 py-1.5 rounded-lg bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] hover:bg-[#FEE2E2] hover:text-[#991B1B] text-xs font-medium transition-colors">Tolak</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Ringkasan Aktivitas Absensi Hari Ini -->
+            <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h2 class="text-base font-semibold">Aktivitas Absensi Hari Ini</h2>
+                  <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">Catatan kehadiran terbaru — 28 Des 2026</p>
+                </div>
+                <button onclick="navigate('attendance')" class="text-xs font-semibold text-[#2563EB] hover:underline">Kelola absensi</button>
+              </div>
+
+              <div class="divide-y divide-[#E2E8F0] dark:divide-[#27272A]">
+                ${state.attendance.slice(0, 5).map(att => `
+                  <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-8 h-8 rounded-lg bg-[#F1F5F9] dark:bg-[#27272A] text-[#0F172A] dark:text-[#F8FAFC] text-xs font-semibold flex items-center justify-center shrink-0">
+                        ${getInitials(att.name)}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-sm font-medium truncate">${att.name}</p>
+                        <p class="text-xs text-[#64748B] dark:text-[#A1A1AA] truncate">${att.department} • ${att.note}</p>
+                      </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                      ${getStatusBadge(att.status)}
+                      <p class="text-[11px] text-[#64748B] dark:text-[#A1A1AA] mt-1">${att.checkIn !== '-' ? att.checkIn + ' WIB' : '-'}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. HALAMAN 2: DIREKTORI KARYAWAN
+    // =========================================================================
+    function renderEmployeesView() {
+      const q = (state.empFilters.search || state.globalSearch).toLowerCase();
+      const filtered = state.employees.filter(e => {
+        const matchQuery = !q || e.name.toLowerCase().includes(q) || e.role.toLowerCase().includes(q) || e.department.toLowerCase().includes(q) || e.id.toLowerCase().includes(q);
+        const matchDept = state.empFilters.department === 'Semua' || e.department === state.empFilters.department;
+        const matchStatus = state.empFilters.status === 'Semua' || e.status === state.empFilters.status;
+        return matchQuery && matchDept && matchStatus;
+      });
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Direktori Karyawan</h1>
+              <p class="text-sm text-[#64748B] dark:text-[#A1A1AA] mt-0.5">Kelola data lengkap, jabatan, dan status seluruh karyawan.</p>
+            </div>
+            <button onclick="openAddEmployeeModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#18181B] dark:bg-[#2563EB] hover:bg-[#27272A] dark:hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Tambah Karyawan</span>
+            </button>
+          </div>
+
+          <!-- Bar Filter -->
+          <div class="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] flex flex-col md:flex-row gap-3">
+            <div class="relative flex-1">
+              <svg class="w-4 h-4 text-[#64748B] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input
+                type="text"
+                value="${state.empFilters.search}"
+                oninput="state.empFilters.search = this.value; renderApp();"
+                placeholder="Cari nama, ID, atau jabatan..."
+                class="w-full pl-9 pr-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]"
+              />
+            </div>
+
+            <select onchange="state.empFilters.department = this.value; renderApp();" class="px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]">
+              <option value="Semua" ${state.empFilters.department === 'Semua' ? 'selected' : ''}>Semua Departemen</option>
+              ${DEPARTMENTS.map(d => `<option value="${d}" ${state.empFilters.department === d ? 'selected' : ''}>${d}</option>`).join('')}
+            </select>
+
+            <select onchange="state.empFilters.status = this.value; renderApp();" class="px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]">
+              <option value="Semua" ${state.empFilters.status === 'Semua' ? 'selected' : ''}>Semua Status</option>
+              <option value="Aktif" ${state.empFilters.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+              <option value="Cuti" ${state.empFilters.status === 'Cuti' ? 'selected' : ''}>Cuti</option>
+              <option value="Probation" ${state.empFilters.status === 'Probation' ? 'selected' : ''}>Probation</option>
+            </select>
+          </div>
+
+          <!-- Tabel Karyawan Responsif -->
+          <div class="rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E2E8F0] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#09090B] text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">
+                    <th class="py-3.5 px-4">Karyawan</th>
+                    <th class="py-3.5 px-4">Departemen</th>
+                    <th class="py-3.5 px-4">Jabatan</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4">Bergabung</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#27272A] text-sm">
+                  ${filtered.length === 0 ? `
+                    <tr><td colspan="6" class="py-10 text-center text-[#64748B]">Tidak ada karyawan yang sesuai filter.</td></tr>
+                  ` : filtered.map(emp => `
+                    <tr class="hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]/40 transition-colors">
+                      <td class="py-3.5 px-4">
+                        <div class="flex items-center gap-3">
+                          <div style="background-color: ${emp.avatarBg}; color: ${emp.avatarText};" class="w-9 h-9 rounded-lg text-xs font-bold flex items-center justify-center shrink-0">
+                            ${getInitials(emp.name)}
+                          </div>
+                          <div>
+                            <p class="font-semibold text-[#0F172A] dark:text-[#F8FAFC]">${emp.name}</p>
+                            <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">${emp.id} • ${emp.email}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="py-3.5 px-4 font-medium">${emp.department}</td>
+                      <td class="py-3.5 px-4 text-[#64748B] dark:text-[#A1A1AA]">${emp.role}</td>
+                      <td class="py-3.5 px-4">${getStatusBadge(emp.status)}</td>
+                      <td class="py-3.5 px-4 text-[#64748B] dark:text-[#A1A1AA] whitespace-nowrap">${emp.joinDate}</td>
+                      <td class="py-3.5 px-4">
+                        <div class="flex items-center justify-end gap-1.5">
+                          <button onclick="openEmployeeDetailModal('${emp.id}')" class="p-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-[#64748B] hover:text-[#0F172A] dark:hover:text-[#F8FAFC] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]" title="Detail">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                          </button>
+                          <button onclick="openEditEmployeeModal('${emp.id}')" class="p-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-[#64748B] hover:text-[#2563EB] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]" title="Edit">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                          </button>
+                          <button onclick="openDeleteEmployeeModal('${emp.id}')" class="p-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-[#64748B] hover:text-[#991B1B] hover:bg-[#FEE2E2] dark:hover:bg-[#450A0A]" title="Hapus">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Modal Tambah Karyawan
+    function openAddEmployeeModal() {
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#E2E8F0] dark:border-[#27272A] flex items-center justify-between">
+          <h3 class="text-base font-semibold">Tambah Karyawan Baru</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] dark:hover:bg-[#27272A]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form onsubmit="handleAddEmployee(event)" class="p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Nama Lengkap</label>
+              <input name="name" required placeholder="Contoh: Arif Rahman" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Email Perusahaan</label>
+              <input name="email" type="email" required placeholder="arif@nusantaradigital.co.id" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Departemen</label>
+              <select name="department" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]">
+                ${DEPARTMENTS.map(d => `<option value="${d}">${d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Jabatan</label>
+              <input name="role" required placeholder="Contoh: QA Engineer" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Status</label>
+              <select name="status" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]">
+                <option value="Aktif">Aktif</option>
+                <option value="Probation">Probation</option>
+                <option value="Cuti">Cuti</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Gaji Pokok (IDR)</label>
+              <input name="baseSalary" type="number" required value="12000000" min="3000000" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] focus:outline-none focus:border-[#2563EB]" />
+            </div>
+          </div>
+          <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#E2E8F0] dark:border-[#27272A]">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-sm font-medium hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-sm font-medium hover:bg-[#27272A] dark:hover:bg-[#1D4ED8]">Simpan Karyawan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddEmployee(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const nextNum = state.employees.length + 1;
+      const newId = 'EMP-' + String(nextNum).padStart(3, '0');
+      const palette = AVATAR_PALETTE[nextNum % AVATAR_PALETTE.length];
+      const baseSalary = Number(fd.get('baseSalary')) || 10000000;
+
+      state.employees.unshift({
+        id: newId,
+        name: fd.get('name').trim(),
+        email: fd.get('email').trim(),
+        phone: '0812-0000-0000',
+        department: fd.get('department'),
+        role: fd.get('role').trim(),
+        status: fd.get('status'),
+        joinDate: '2026-12-28',
+        baseSalary,
+        allowance: Math.round(baseSalary * 0.15),
+        deduction: Math.round(baseSalary * 0.05),
+        avatarBg: palette.bg,
+        avatarText: palette.text
+      });
+      state.payrollStatus[newId] = 'Proses';
+
+      closeModal();
+      renderApp();
+      showToast(`Karyawan ${fd.get('name')} berhasil ditambahkan`);
+    }
+
+    // Modal Detail Karyawan
+    function openEmployeeDetailModal(id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#E2E8F0] dark:border-[#27272A] flex items-center justify-between">
+          <h3 class="text-base font-semibold">Profil Karyawan</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] dark:hover:bg-[#27272A]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <div class="p-6 space-y-5">
+          <div class="flex items-center gap-4">
+            <div style="background-color: ${emp.avatarBg}; color: ${emp.avatarText};" class="w-14 h-14 rounded-xl text-lg font-bold flex items-center justify-center shrink-0">
+              ${getInitials(emp.name)}
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <h4 class="text-lg font-bold">${emp.name}</h4>
+                ${getStatusBadge(emp.status)}
+              </div>
+              <p class="text-sm text-[#64748B] dark:text-[#A1A1AA]">${emp.role} • ${emp.department}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 p-4 rounded-xl bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] text-sm">
+            <div>
+              <p class="text-xs text-[#64748B]">ID Karyawan</p>
+              <p class="font-semibold mt-0.5">${emp.id}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[#64748B]">Tanggal Bergabung</p>
+              <p class="font-semibold mt-0.5">${emp.joinDate}</p>
+            </div>
+            <div class="col-span-2">
+              <p class="text-xs text-[#64748B]">Email</p>
+              <p class="font-semibold mt-0.5">${emp.email}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[#64748B]">Telepon</p>
+              <p class="font-semibold mt-0.5">${emp.phone}</p>
+            </div>
+            <div>
+              <p class="text-xs text-[#64748B]">Gaji Pokok</p>
+              <p class="font-semibold mt-0.5">${formatRupiah(emp.baseSalary)}</p>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-sm font-medium">Tutup</button>
+          </div>
+        </div>
+      `);
+    }
+
+    // Modal Edit Karyawan
+    function openEditEmployeeModal(id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#E2E8F0] dark:border-[#27272A] flex items-center justify-between">
+          <h3 class="text-base font-semibold">Edit Data Karyawan</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] dark:hover:bg-[#27272A]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form onsubmit="handleEditEmployee(event, '${emp.id}')" class="p-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Nama Lengkap</label>
+              <input name="name" required value="${emp.name}" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Email</label>
+              <input name="email" type="email" required value="${emp.email}" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Departemen</label>
+              <select name="department" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]">
+                ${DEPARTMENTS.map(d => `<option value="${d}" ${emp.department === d ? 'selected' : ''}>${d}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Jabatan</label>
+              <input name="role" required value="${emp.role}" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Status</label>
+              <select name="status" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]">
+                <option value="Aktif" ${emp.status === 'Aktif' ? 'selected' : ''}>Aktif</option>
+                <option value="Cuti" ${emp.status === 'Cuti' ? 'selected' : ''}>Cuti</option>
+                <option value="Probation" ${emp.status === 'Probation' ? 'selected' : ''}>Probation</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Gaji Pokok (IDR)</label>
+              <input name="baseSalary" type="number" required value="${emp.baseSalary}" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+          </div>
+          <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-[#E2E8F0] dark:border-[#27272A]">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-sm font-medium">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-sm font-medium">Simpan Perubahan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleEditEmployee(e, id) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const emp = state.employees.find(x => x.id === id);
+      if (!emp) return;
+
+      emp.name = fd.get('name').trim();
+      emp.email = fd.get('email').trim();
+      emp.department = fd.get('department');
+      emp.role = fd.get('role').trim();
+      emp.status = fd.get('status');
+      emp.baseSalary = Number(fd.get('baseSalary')) || emp.baseSalary;
+
+      closeModal();
+      renderApp();
+      showToast(`Data ${emp.name} berhasil diperbarui`);
+    }
+
+    // Modal Konfirmasi Hapus Karyawan
+    function openDeleteEmployeeModal(id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+
+      openModal(`
+        <div class="p-6 space-y-4">
+          <div class="w-10 h-10 rounded-xl bg-[#FEE2E2] dark:bg-[#450A0A] text-[#991B1B] dark:text-[#FCA5A5] flex items-center justify-center">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold">Hapus Karyawan?</h3>
+            <p class="text-sm text-[#64748B] dark:text-[#A1A1AA] mt-1">Anda akan menghapus <strong>${emp.name}</strong> (${emp.id}) dari direktori karyawan. Tindakan ini tidak dapat dibatalkan.</p>
+          </div>
+          <div class="pt-2 flex justify-end gap-2.5">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-sm font-medium">Batal</button>
+            <button onclick="confirmDeleteEmployee('${emp.id}')" class="px-4 py-2 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-medium">Ya, Hapus</button>
+          </div>
+        </div>
+      `, 'max-w-md');
+    }
+
+    function confirmDeleteEmployee(id) {
+      const emp = state.employees.find(e => e.id === id);
+      state.employees = state.employees.filter(e => e.id !== id);
+      closeModal();
+      renderApp();
+      showToast(`Karyawan ${emp ? emp.name : id} berhasil dihapus`, 'info');
+    }
+
+    // =========================================================================
+    // 7. HALAMAN 3: ABSENSI & KEHADIRAN
+    // =========================================================================
+    function renderAttendanceView() {
+      const filtered = state.attendance.filter(a =>
+        state.attFilters.status === 'Semua' || a.status === state.attFilters.status
+      );
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Absensi &amp; Kehadiran</h1>
+            <p class="text-sm text-[#64748B] dark:text-[#A1A1AA] mt-0.5">Catat kehadiran harian secara real-time dan pantau riwayat tim.</p>
+          </div>
+
+          <!-- Widget Check-In / Check-Out Interaktif -->
+          <div class="p-6 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="space-y-1">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">Waktu Server (WIB)</p>
+              <div id="live-clock" class="text-3xl sm:text-4xl font-bold tracking-tight tabular-nums">--:--:--</div>
+              <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">Senin, 28 Desember 2026 • Rina Anggraini (HR Manager)</p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+              <div class="px-4 py-2.5 rounded-xl bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] text-xs">
+                <span class="text-[#64748B] dark:text-[#A1A1AA] block">Status Anda</span>
+                <span class="font-semibold text-sm text-[#0F172A] dark:text-[#F8FAFC]">${state.myAttendance.status}</span>
+                ${state.myAttendance.checkInTime ? `<span class="block text-[11px] text-[#64748B] mt-0.5">Masuk: ${state.myAttendance.checkInTime} ${state.myAttendance.checkOutTime ? '• Keluar: ' + state.myAttendance.checkOutTime : ''}</span>` : ''}
+              </div>
+
+              ${!state.myAttendance.checkedIn ? `
+                <button onclick="handleCheckIn()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#18181B] dark:bg-[#2563EB] hover:bg-[#27272A] dark:hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                  <span>Check-In Sekarang</span>
+                </button>
+              ` : !state.myAttendance.checkOutTime ? `
+                <button onclick="handleCheckOut()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#DC2626] hover:bg-[#B91C1C] text-white text-sm font-semibold transition-colors">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  <span>Check-Out Sekarang</span>
+                </button>
+              ` : `
+                <span class="px-4 py-2.5 rounded-xl bg-[#DCFCE7] text-[#166534] dark:bg-[#052E16] dark:text-[#86EFAC] text-xs font-semibold">Absensi Hari Ini Selesai</span>
+              `}
+            </div>
+          </div>
+
+          <!-- Filter Status Absensi -->
+          <div class="flex flex-wrap items-center gap-2">
+            ${['Semua', 'Hadir', 'Terlambat', 'Izin', 'Cuti'].map(st => `
+              <button onclick="state.attFilters.status = '${st}'; renderApp();" class="px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${state.attFilters.status === st ? 'bg-[#18181B] dark:bg-[#2563EB] text-white border-[#18181B] dark:border-[#2563EB]' : 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#64748B] dark:text-[#A1A1AA] border-[#E2E8F0] dark:border-[#27272A] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'}">
+                ${st}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Tabel Riwayat Absensi -->
+          <div class="rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E2E8F0] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#09090B] text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">
+                    <th class="py-3.5 px-4">Karyawan</th>
+                    <th class="py-3.5 px-4">Tanggal</th>
+                    <th class="py-3.5 px-4">Check-In</th>
+                    <th class="py-3.5 px-4">Check-Out</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4">Catatan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#27272A] text-sm">
+                  ${filtered.map(att => `
+                    <tr class="hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]/40 transition-colors">
+                      <td class="py-3.5 px-4">
+                        <p class="font-semibold">${att.name}</p>
+                        <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">${att.department}</p>
+                      </td>
+                      <td class="py-3.5 px-4 text-[#64748B] dark:text-[#A1A1AA] whitespace-nowrap">${att.date}</td>
+                      <td class="py-3.5 px-4 font-medium tabular-nums">${att.checkIn}</td>
+                      <td class="py-3.5 px-4 font-medium tabular-nums">${att.checkOut}</td>
+                      <td class="py-3.5 px-4">${getStatusBadge(att.status)}</td>
+                      <td class="py-3.5 px-4 text-[#64748B] dark:text-[#A1A1AA]">${att.note}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleCheckIn() {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      state.myAttendance.checkedIn = true;
+      state.myAttendance.checkInTime = timeStr;
+      state.myAttendance.status = 'Sedang Bekerja';
+
+      state.attendance.unshift({
+        id: 'ATT-ADMIN',
+        empId: 'ADMIN-01',
+        name: 'Rina Anggraini',
+        department: 'HR',
+        date: '28 Des 2026',
+        checkIn: timeStr,
+        checkOut: '-',
+        status: 'Hadir',
+        note: 'Check-In via NusaHR Web'
+      });
+
+      renderApp();
+      showToast(`Check-In berhasil dicatat pukul ${timeStr} WIB`);
+    }
+
+    function handleCheckOut() {
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 5);
+      state.myAttendance.checkOutTime = timeStr;
+      state.myAttendance.status = 'Selesai Bekerja';
+
+      const rec = state.attendance.find(a => a.id === 'ATT-ADMIN');
+      if (rec) rec.checkOut = timeStr;
+
+      renderApp();
+      showToast(`Check-Out berhasil dicatat pukul ${timeStr} WIB`, 'info');
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById('live-clock');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString('id-ID', { hour12: false });
+    }
+    setInterval(updateLiveClock, 1000);
+
+    // =========================================================================
+    // 8. HALAMAN 4: MANAJEMEN CUTI & IZIN
+    // =========================================================================
+    function renderLeavesView() {
+      const filtered = state.leaves.filter(l =>
+        state.leaveFilters.status === 'Semua' || l.status === state.leaveFilters.status
+      );
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl font-bold tracking-tight">Manajemen Cuti &amp; Izin</h1>
+              <p class="text-sm text-[#64748B] dark:text-[#A1A1AA] mt-0.5">Kelola pengajuan cuti tahunan, izin sakit, dan persetujuan tim.</p>
+            </div>
+            <button onclick="openAddLeaveModal()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-[#18181B] dark:bg-[#2563EB] hover:bg-[#27272A] dark:hover:bg-[#1D4ED8] text-white text-sm font-medium transition-colors">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Ajukan Cuti</span>
+            </button>
+          </div>
+
+          <!-- Tab Filter -->
+          <div class="flex flex-wrap items-center gap-2">
+            ${['Semua', 'Menunggu', 'Disetujui', 'Ditolak'].map(tab => `
+              <button onclick="state.leaveFilters.status = '${tab}'; renderApp();" class="px-3.5 py-2 rounded-lg text-xs font-semibold border transition-colors ${state.leaveFilters.status === tab ? 'bg-[#18181B] dark:bg-[#2563EB] text-white border-[#18181B] dark:border-[#2563EB]' : 'bg-[#FFFFFF] dark:bg-[#18181B] text-[#64748B] dark:text-[#A1A1AA] border-[#E2E8F0] dark:border-[#27272A] hover:text-[#0F172A] dark:hover:text-[#F8FAFC]'}">
+                ${tab}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Daftar Kartu Pengajuan Cuti -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${filtered.length === 0 ? `
+              <div class="md:col-span-2 p-10 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] text-center text-sm text-[#64748B]">
+                Tidak ada pengajuan cuti untuk kategori ini.
+              </div>
+            ` : filtered.map(lv => `
+              <div class="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <p class="font-semibold text-base">${lv.name}</p>
+                      <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">${lv.department} • ${lv.type}</p>
+                    </div>
+                    ${getStatusBadge(lv.status)}
+                  </div>
+                  <div class="mt-3 p-3 rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A] text-xs space-y-1">
+                    <p><span class="text-[#64748B]">Periode:</span> <span class="font-medium">${lv.startDate} s/d ${lv.endDate} (${lv.days} hari)</span></p>
+                    <p><span class="text-[#64748B]">Alasan:</span> <span class="font-medium">${lv.reason}</span></p>
+                  </div>
+                </div>
+
+                ${lv.status === 'Menunggu' ? `
+                  <div class="flex items-center justify-end gap-2 pt-2 border-t border-[#E2E8F0] dark:border-[#27272A]">
+                    <button onclick="updateLeaveStatus('${lv.id}', 'Ditolak')" class="px-3.5 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] hover:bg-[#FEE2E2] hover:text-[#991B1B] text-xs font-semibold transition-colors">Tolak</button>
+                    <button onclick="updateLeaveStatus('${lv.id}', 'Disetujui')" class="px-3.5 py-2 rounded-lg bg-[#18181B] dark:bg-[#2563EB] hover:bg-[#27272A] text-white text-xs font-semibold transition-colors">Setujui Pengajuan</button>
+                  </div>
+                ` : ''}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function updateLeaveStatus(id, newStatus) {
+      const lv = state.leaves.find(l => l.id === id);
+      if (!lv) return;
+      lv.status = newStatus;
+      renderApp();
+      showToast(`Pengajuan cuti ${lv.name} telah ${newStatus.toLowerCase()}`, newStatus === 'Disetujui' ? 'success' : 'info');
+    }
+
+    function openAddLeaveModal() {
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#E2E8F0] dark:border-[#27272A] flex items-center justify-between">
+          <h3 class="text-base font-semibold">Ajukan Cuti / Izin Baru</h3>
+          <button onclick="closeModal()" class="p-1 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] dark:hover:bg-[#27272A]">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+        <form onsubmit="handleAddLeave(event)" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Pilih Karyawan</label>
+            <select name="empId" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]">
+              ${state.employees.map(e => `<option value="${e.id}">${e.name} — ${e.department}</option>`).join('')}
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Jenis Cuti</label>
+              <select name="type" class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]">
+                <option value="Cuti Tahunan">Cuti Tahunan</option>
+                <option value="Izin Sakit">Izin Sakit</option>
+                <option value="Izin Khusus">Izin Khusus</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Jumlah Hari</label>
+              <input name="days" type="number" min="1" max="14" value="1" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Tanggal Mulai</label>
+              <input name="startDate" type="date" value="2026-12-29" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1.5">Tanggal Selesai</label>
+              <input name="endDate" type="date" value="2026-12-29" required class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5">Alasan</label>
+            <textarea name="reason" rows="2" required placeholder="Tuliskan alasan pengajuan..." class="w-full px-3 py-2 text-sm rounded-lg bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]"></textarea>
+          </div>
+          <div class="pt-3 flex justify-end gap-2.5 border-t border-[#E2E8F0] dark:border-[#27272A]">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-sm font-medium">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-sm font-medium">Kirim Pengajuan</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function handleAddLeave(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const emp = state.employees.find(x => x.id === fd.get('empId'));
+      if (!emp) return;
+
+      state.leaves.unshift({
+        id: 'LV-' + Date.now(),
+        empId: emp.id,
+        name: emp.name,
+        department: emp.department,
+        type: fd.get('type'),
+        startDate: fd.get('startDate'),
+        endDate: fd.get('endDate'),
+        days: Number(fd.get('days')) || 1,
+        reason: fd.get('reason').trim(),
+        status: 'Menunggu'
+      });
+
+      closeModal();
+      renderApp();
+      showToast(`Pengajuan cuti untuk ${emp.name} berhasil dibuat`);
+    }
+
+    // =========================================================================
+    // 9. HALAMAN 5: PENGGAJIAN (PAYROLL) & SLIP GAJI
+    // =========================================================================
+    function renderPayrollView() {
+      const totalBase = state.employees.reduce((s, e) => s + e.baseSalary, 0);
+      const totalAllow = state.employees.reduce((s, e) => s + e.allowance, 0);
+      const totalDeduct = state.employees.reduce((s, e) => s + e.deduction, 0);
+      const totalNet = totalBase + totalAllow - totalDeduct;
+
+      return `
+        <div class="space-y-6">
+          <div>
+            <h1 class="text-2xl font-bold tracking-tight">Penggajian (Payroll)</h1>
+            <p class="text-sm text-[#64748B] dark:text-[#A1A1AA] mt-0.5">Ringkasan gaji bulanan, status pembayaran, dan cetak slip gaji — Desember 2026.</p>
+          </div>
+
+          <!-- 4 Ringkasan Payroll -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Total Gaji Pokok</p>
+              <p class="text-xl font-bold mt-2">${formatRupiah(totalBase)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Total Tunjangan</p>
+              <p class="text-xl font-bold mt-2 text-[#166534] dark:text-[#86EFAC]">+${formatRupiah(totalAllow)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A]">
+              <p class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Total Potongan</p>
+              <p class="text-xl font-bold mt-2 text-[#991B1B] dark:text-[#FCA5A5]">-${formatRupiah(totalDeduct)}</p>
+            </div>
+            <div class="p-4 rounded-xl bg-[#18181B] dark:bg-[#2563EB] text-white border border-[#18181B] dark:border-[#2563EB]">
+              <p class="text-xs font-semibold uppercase tracking-wider text-white/75">Total Bersih (Take Home)</p>
+              <p class="text-xl font-bold mt-2">${formatRupiah(totalNet)}</p>
+            </div>
+          </div>
+
+          <!-- Tabel Payroll -->
+          <div class="rounded-xl bg-[#FFFFFF] dark:bg-[#18181B] border border-[#E2E8F0] dark:border-[#27272A] overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-[#E2E8F0] dark:border-[#27272A] bg-[#F8FAFC] dark:bg-[#09090B] text-xs font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#A1A1AA]">
+                    <th class="py-3.5 px-4">Karyawan</th>
+                    <th class="py-3.5 px-4">Gaji Pokok</th>
+                    <th class="py-3.5 px-4">Tunjangan</th>
+                    <th class="py-3.5 px-4">Potongan</th>
+                    <th class="py-3.5 px-4">Total Bersih</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#E2E8F0] dark:divide-[#27272A] text-sm">
+                  ${state.employees.map(emp => {
+                    const net = emp.baseSalary + emp.allowance - emp.deduction;
+                    const pStatus = state.payrollStatus[emp.id] || 'Proses';
+                    return `
+                      <tr class="hover:bg-[#F8FAFC] dark:hover:bg-[#27272A]/40 transition-colors">
+                        <td class="py-3.5 px-4">
+                          <p class="font-semibold">${emp.name}</p>
+                          <p class="text-xs text-[#64748B] dark:text-[#A1A1AA]">${emp.department} • ${emp.role}</p>
+                        </td>
+                        <td class="py-3.5 px-4 tabular-nums">${formatRupiah(emp.baseSalary)}</td>
+                        <td class="py-3.5 px-4 tabular-nums text-[#166534] dark:text-[#86EFAC]">+${formatRupiah(emp.allowance)}</td>
+                        <td class="py-3.5 px-4 tabular-nums text-[#991B1B] dark:text-[#FCA5A5]">-${formatRupiah(emp.deduction)}</td>
+                        <td class="py-3.5 px-4 font-bold tabular-nums">${formatRupiah(net)}</td>
+                        <td class="py-3.5 px-4">${getStatusBadge(pStatus)}</td>
+                        <td class="py-3.5 px-4">
+                          <div class="flex items-center justify-end gap-2">
+                            ${pStatus !== 'Lunas' ? `
+                              <button onclick="markPayrollPaid('${emp.id}')" class="px-3 py-1.5 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-xs font-medium hover:bg-[#27272A] transition-colors whitespace-nowrap">Tandai Lunas</button>
+                            ` : ''}
+                            <button onclick="openPayslipModal('${emp.id}')" class="px-3 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] hover:bg-[#F8FAFC] dark:hover:bg-[#27272A] text-xs font-medium whitespace-nowrap">Slip Gaji</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function markPayrollPaid(empId) {
+      const emp = state.employees.find(e => e.id === empId);
+      state.payrollStatus[empId] = 'Lunas';
+      renderApp();
+      showToast(`Payroll ${emp ? emp.name : empId} ditandai Lunas`);
+    }
+
+    function openPayslipModal(empId) {
+      const emp = state.employees.find(e => e.id === empId);
+      if (!emp) return;
+      const net = emp.baseSalary + emp.allowance - emp.deduction;
+      const pStatus = state.payrollStatus[emp.id] || 'Proses';
+
+      openModal(`
+        <div id="payslip-print-area" class="p-6 space-y-5">
+          <div class="flex items-start justify-between border-b border-[#E2E8F0] dark:border-[#27272A] pb-4">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-[#2563EB]">PT Nusantara Digital Inovasi</p>
+              <h3 class="text-lg font-bold mt-0.5">Slip Gaji Karyawan</h3>
+              <p class="text-xs text-[#64748B]">Periode: Desember 2026</p>
+            </div>
+            <div class="text-right">
+              ${getStatusBadge(pStatus)}
+              <p class="text-xs text-[#64748B] mt-1">${emp.id}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-xs p-3.5 rounded-xl bg-[#F8FAFC] dark:bg-[#09090B] border border-[#E2E8F0] dark:border-[#27272A]">
+            <div><span class="text-[#64748B]">Nama:</span> <strong class="block text-sm mt-0.5">${emp.name}</strong></div>
+            <div><span class="text-[#64748B]">Departemen:</span> <strong class="block text-sm mt-0.5">${emp.department}</strong></div>
+            <div class="col-span-2"><span class="text-[#64748B]">Jabatan:</span> <strong class="block text-sm mt-0.5">${emp.role}</strong></div>
+          </div>
+
+          <div class="space-y-2.5 text-sm">
+            <div class="flex justify-between py-1.5 border-b border-[#E2E8F0] dark:border-[#27272A]">
+              <span class="text-[#64748B]">Gaji Pokok</span>
+              <span class="font-medium tabular-nums">${formatRupiah(emp.baseSalary)}</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-[#E2E8F0] dark:border-[#27272A]">
+              <span class="text-[#64748B]">Tunjangan Transport &amp; Makan</span>
+              <span class="font-medium tabular-nums text-[#166534] dark:text-[#86EFAC]">+${formatRupiah(emp.allowance)}</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-[#E2E8F0] dark:border-[#27272A]">
+              <span class="text-[#64748B]">Potongan BPJS &amp; PPh 21</span>
+              <span class="font-medium tabular-nums text-[#991B1B] dark:text-[#FCA5A5]">-${formatRupiah(emp.deduction)}</span>
+            </div>
+            <div class="flex justify-between pt-2 text-base font-bold">
+              <span>Total Diterima (Take Home Pay)</span>
+              <span class="tabular-nums">${formatRupiah(net)}</span>
+            </div>
+          </div>
+
+          <div class="no-print pt-4 border-t border-[#E2E8F0] dark:border-[#27272A] flex items-center justify-end gap-2.5">
+            <button onclick="closeModal()" class="px-4 py-2 rounded-lg border border-[#E2E8F0] dark:border-[#27272A] text-sm font-medium">Tutup</button>
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#18181B] dark:bg-[#2563EB] text-white text-sm font-medium">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              <span>Cetak Slip Gaji</span>
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    // =========================================================================
+    // 10. INISIALISASI GLOBAL SEARCH & APLIKASI
+    // =========================================================================
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      state.globalSearch = e.target.value;
+      if (state.globalSearch.trim().length > 0 && state.currentPage !== 'employees') {
+        state.currentPage = 'employees';
+      }
+      renderApp();
+    });
+
+    // Tutup dropdown notifikasi jika klik di luar
+    document.addEventListener('click', (e) => {
+      const dropdown = document.getElementById('notif-dropdown');
+      if (!dropdown.classList.contains('hidden') && !e.target.closest('#notif-dropdown') && !e.target.closest('[aria-label="Notifikasi"]')) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // Jalankan saat halaman siap
+    applyTheme();
+    renderApp();
+  </script>
+</body>
+</html>
